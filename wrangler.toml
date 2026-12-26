@@ -1,0 +1,4 @@
+# Cloudflare Pages 설정 (이 파일이 Cloudflare 화면의 설정보다 우선합니다)
+name = "haemil-homepage"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-12-17"
