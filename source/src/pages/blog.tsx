@@ -242,7 +242,7 @@ function Editor({store, ed, setEd}: {store: Store; ed: Editing; setEd: (f: Editi
         setMsg('임시 저장했습니다. 블로그 목록에서 이어 쓸 수 있습니다.');
       }
     } catch (e: any) {
-      setMsg(e?.code === 'login' ? '로그인이 풀렸습니다. 쓰던 글을 복사해 두고 맨 아래 관리자 로그인에서 다시 로그인해 주세요.' : e?.code === 'quota_exceeded' ? '저장 공간이 가득 찼습니다.' : '저장하지 못했습니다. 쓰던 글은 그대로 있으니 잠시 뒤 다시 눌러 주세요.');
+      setMsg(e?.code === 'login' ? '로그인이 풀렸습니다. 쓰던 글을 복사해 두고 홈페이지 주소 뒤에 #login을 붙여 다시 로그인해 주세요.' : e?.code === 'quota_exceeded' ? '저장 공간이 가득 찼습니다.' : '저장하지 못했습니다. 쓰던 글은 그대로 있으니 잠시 뒤 다시 눌러 주세요.');
     }
     setBusy('');
   };

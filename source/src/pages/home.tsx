@@ -273,8 +273,6 @@ export default function Home() {
               <Button label={PHONE} size="lg" href={TEL} style={onBlue} icon={<Icon icon={PhoneIcon} size="sm" color="inherit" />} />
               <Logo height={72} mono />
               <Text color="inherit" justify="center" display="block">{NAME} · 에어컨청소 · {AREA} 출장</Text>
-              <Text color="inherit" justify="center" display="block">블로그에 새로 올린 사진을 뺀 나머지는 이해를 돕기 위해 만든 연출 이미지이며, 실제 작업 현장 사진이 아닙니다.</Text>
-              {store.web && <Link href="#login" color="inherit" hasUnderline>관리자 로그인</Link>}
             </VStack>
           </Section>
         </VStack>
