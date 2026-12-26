@@ -2,3 +2,9 @@
 name = "haemil-homepage"
 pages_build_output_dir = "./public"
 compatibility_date = "2026-12-17"
+
+# 블로그 글과 사진을 담는 저장 공간
+[[d1_databases]]
+binding = "DB"
+database_name = "haemil-blog"
+database_id = "d980ac34-619e-429f-a964-a467297faae2"
