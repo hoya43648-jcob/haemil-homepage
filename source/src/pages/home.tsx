@@ -83,6 +83,28 @@ const FAQ = [
   ['고장 난 에어컨도 되나요?', '청소는 수리가 아닙니다. 켜지지 않거나 찬바람이 전혀 나오지 않으면 제조사 서비스센터 점검이 먼저입니다.'],
 ];
 
+// 인스타그램 카드 6장: 사진은 img/card1.jpg ~ card6.jpg, 아래는 화면을 읽어 주는 설명입니다.
+const CARDS = [
+  '에어컨 속 곰팡이와 먼지, 분해해서 씻어냅니다',
+  '이런 증상이 있으면 청소할 때입니다: 퀴퀴한 냄새, 검은 점, 약한 바람, 물 떨어짐',
+  '방문하면 이 순서로 작업합니다: 상태 확인, 주변 덮기, 분해, 세척, 말리고 다시 켜 보기',
+  '에어컨청소 비용 시중 가격대: 벽걸이 약 6만~10만 원, 스탠드 약 10만~18만 원',
+  '에어컨청소 예약 전에 꼭 물어볼 6가지',
+  '해밀환경기술 에어컨청소 문의 010-8958-9901, 서울·경기 수도권 출장',
+];
+
+function CardStrip() {
+  return (
+    <div role="group" aria-label="에어컨청소 안내 카드" style={{display: 'flex', gap: 16, overflowX: 'auto', scrollSnapType: 'x proximity', padding: '2px 2px 16px'}}>
+      {CARDS.map((alt, n) => (
+        <a key={alt} href={`img/card${n + 1}.jpg`} target="_blank" rel="noopener" style={{flex: '0 0 min(300px, 78vw)', scrollSnapAlign: 'start', borderRadius: 'var(--radius-container)', overflow: 'hidden', boxShadow: '0 0 0 1px rgb(20 33 61 / .14)'}}>
+          <img src={`img/card${n + 1}.jpg`} alt={alt} width={1080} height={1350} loading="lazy" style={{width: '100%', height: 'auto', display: 'block'}} />
+        </a>
+      ))}
+    </div>
+  );
+}
+
 function Block({id, title, lead, muted, children}: {id: string; title: string; lead?: string; muted?: boolean; children: ReactNode}) {
   return (
     <Section id={id} variant={muted ? 'muted' : 'section'} paddingInline={5} paddingBlock={10}>
@@ -258,7 +280,11 @@ export default function Home() {
           </CollapsibleGroup>
         </Block>
 
-        <Block id="channels" title="현장 기록 · 채널 바로가기">
+        <Block id="cards" title="카드로 한눈에 보기" lead="옆으로 넘겨 보세요. 카드를 누르면 크게 볼 수 있습니다.">
+          <CardStrip />
+        </Block>
+
+        <Block id="channels" muted title="현장 기록 · 채널 바로가기">
           <HStack gap={3} wrap="wrap">
             {CHANNELS.map(([name, url]) => (
               <Button key={url} label={name} variant="primary" size="lg" href={url} target="_blank" rel="noopener noreferrer" endContent={<Icon icon={ArrowTopRightOnSquareIcon} size="sm" color="inherit" />} />
