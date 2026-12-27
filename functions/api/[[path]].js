@@ -1,6 +1,6 @@
 // 해밀환경기술 블로그 저장 기능 (Cloudflare Pages Functions + D1)
 // 필요한 설정: D1 바인딩 이름 DB, 비밀 변수 ADMIN_PASSWORD(12자 이상)
-// 상담 신청: 비밀 변수 SHEET_URL(구글 Apps Script 웹 앱 주소), SHEET_KEY(스크립트와 같은 열쇠)
+// 상담 신청: 비밀 변수 SHEET_URL(구글 Apps Script 웹 앱 주소), SHEET_KEY(접속 주소를 알아볼 수 없게 바꾸는 값)
 const DAY = 86400;
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers}});
@@ -57,7 +57,7 @@ async function pushLeads(db, env) {
   const {results} = await db.prepare('SELECT id, body, at FROM leads WHERE sent = 0 ORDER BY at LIMIT 20').all();
   if (!results.length) return;
   const leads = results.map(r => ({id: r.id, at: new Date(r.at * 1000).toISOString(), ...JSON.parse(r.body)}));
-  const res = await fetch(env.SHEET_URL, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({key: env.SHEET_KEY, leads}), signal: AbortSignal.timeout(25000)});
+  const res = await fetch(env.SHEET_URL, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({leads}), signal: AbortSignal.timeout(25000)});
   const out = await res.json().catch(() => null);
   if (!res.ok || out?.ok !== true) throw new Error('sheet ' + res.status + ' ' + (out?.error ?? 'no json'));
   await db.batch(results.map(r => db.prepare('UPDATE leads SET sent = 1 WHERE id = ?').bind(r.id)));
