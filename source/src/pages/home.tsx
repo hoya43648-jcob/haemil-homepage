@@ -38,7 +38,6 @@ const CHANNELS: [string, string][] = [
 ];
 
 const TEL = `tel:${PHONE.replaceAll('-', '')}`;
-const SMS = `sms:${PHONE.replaceAll('-', '')}`;
 const page: CSSProperties = {maxWidth: 1120, marginInline: 'auto', width: '100%'};
 const blue: CSSProperties = {backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)'};
 const onBlue: CSSProperties = {backgroundColor: 'var(--color-on-accent)', color: 'var(--color-accent)'};
@@ -188,7 +187,7 @@ export default function Home() {
             }
           />
         }>
-        {isBlog ? <BlogPage sms={SMS} store={store} view={view} ed={ed} setEd={setEd} /> : <>
+        {isBlog ? <BlogPage tel={TEL} store={store} view={view} ed={ed} setEd={setEd} /> : <>
         <VStack style={hero} vAlign="center">
           <Section variant="transparent" paddingInline={5} paddingBlock={10}>
             <VStack gap={6} style={page}>

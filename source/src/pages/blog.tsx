@@ -151,7 +151,7 @@ function BuiltIn({b}: {b: Block}) {
   );
 }
 
-function PostView({sms, post, saved, onEdit, onDelete}: {sms: string; post?: Post; saved?: Saved; onEdit: () => void; onDelete?: () => void}) {
+function PostView({tel, post, saved, onEdit, onDelete}: {tel: string; post?: Post; saved?: Saved; onEdit: () => void; onDelete?: () => void}) {
   const p = post ?? saved!;
   return (
     <VStack gap={6} style={read}>
@@ -180,7 +180,7 @@ function PostView({sms, post, saved, onEdit, onDelete}: {sms: string; post?: Pos
           {post.links.map(([t, u]) => <Link key={u} href={u} target="_blank" rel="noopener">{t}</Link>)}
         </VStack>
       )}
-      <Button label="문자로 견적 문의" variant="primary" size="lg" href={sms} />
+      <Button label="견적문의 010-8958-9901" variant="primary" size="lg" href={tel} />
     </VStack>
   );
 }
@@ -315,7 +315,7 @@ function Login({store}: {store: Store}) {
   );
 }
 
-export function BlogPage({sms, store, view, ed, setEd}: {sms: string; store: Store; view: string; ed: Editing | null; setEd: (f: any) => void}) {
+export function BlogPage({tel, store, view, ed, setEd}: {tel: string; store: Store; view: string; ed: Editing | null; setEd: (f: any) => void}) {
   const [ask, setAsk] = useState<{p: Saved; where: 'posts' | 'drafts'} | null>(null);
   const [err, setErr] = useState('');
   const id = view.startsWith('post-') ? view.slice(5) : '';
@@ -339,7 +339,7 @@ export function BlogPage({sms, store, view, ed, setEd}: {sms: string; store: Sto
     <Section variant="section" paddingInline={5} paddingBlock={10} minHeight="70vh">
       {view === 'login' && store.web ? <Login store={store} />
       : view === 'write' && store.canEdit && ed ? <Editor store={store} ed={ed} setEd={setEd} />
-      : saved || post ? <PostView sms={sms} post={saved ? undefined : post} saved={saved} onEdit={() => saved && edit(saved, 'post')} onDelete={saved && store.canEdit ? () => { setErr(''); setAsk({p: saved, where: 'posts'}); } : undefined} />
+      : saved || post ? <PostView tel={tel} post={saved ? undefined : post} saved={saved} onEdit={() => saved && edit(saved, 'post')} onDelete={saved && store.canEdit ? () => { setErr(''); setAsk({p: saved, where: 'posts'}); } : undefined} />
       : (
         <VStack gap={8} style={wide}>
           <HStack gap={4} wrap="wrap" hAlign="between" vAlign="center">
