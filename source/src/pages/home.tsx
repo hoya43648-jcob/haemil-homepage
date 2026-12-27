@@ -34,7 +34,7 @@ const AREA = '서울·경기 수도권';
 // 채널 추가: ['버튼 이름', '주소'] 한 줄을 더 넣으면 버튼이 생깁니다.
 const CHANNELS: [string, string][] = [
   ['네이버 블로그', 'https://blog.naver.com/leakcare'],
-  ['인스타그램', 'https://www.instagram.com/nusucare/'],
+  ['인스타그램', 'https://www.instagram.com/j01089589901/'],
 ];
 
 const TEL = `tel:${PHONE.replaceAll('-', '')}`;
