@@ -1,5 +1,6 @@
 // 해밀환경기술 블로그 저장 기능 (Cloudflare Pages Functions + D1)
 // 필요한 설정: D1 바인딩 이름 DB, 비밀 변수 ADMIN_PASSWORD(12자 이상)
+// 상담 신청: 비밀 변수 SHEET_URL(구글 Apps Script 웹 앱 주소), SHEET_KEY(스크립트와 같은 열쇠)
 const DAY = 86400;
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers}});
@@ -24,6 +25,7 @@ const setup = db => (ready ??= db.batch([
   db.prepare('CREATE TABLE IF NOT EXISTS docs (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, created TEXT NOT NULL, PRIMARY KEY (kind, id))'),
   db.prepare('CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, data BLOB NOT NULL, created INTEGER NOT NULL)'),
   db.prepare('CREATE TABLE IF NOT EXISTS tries (ip TEXT NOT NULL, at INTEGER NOT NULL)'),
+  db.prepare('CREATE TABLE IF NOT EXISTS leads (id TEXT PRIMARY KEY, body TEXT NOT NULL, who TEXT NOT NULL, at INTEGER NOT NULL, sent INTEGER NOT NULL DEFAULT 0)'),
 ]).catch(e => { ready = undefined; throw e; }));
 
 const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -39,7 +41,29 @@ function checked(v) {
   return {title: text(v.title, 200), cat: text(v.cat, 60), pieces, createdAt: date(v.createdAt), updatedAt: new Date().toISOString()};
 }
 
-export async function onRequest({request, env, params}) {
+// 상담 신청 ------------------------------------------------
+const COUNTS = ['없음', '1대', '2대', '3대', '4대', '5대 이상'];
+function checkedLead(v) {
+  if (!v || typeof v !== 'object' || v.agree !== true) return null;
+  const line = (x, max) => text(x, max).replace(/\s+/g, ' ').trim();
+  const d = {name: line(v.name, 40), phone: line(v.phone, 20), area: line(v.area, 80), memo: text(v.memo, 1000).trim()};
+  for (const k of ['wall', 'stand', 'ceiling']) d[k] = COUNTS.includes(v[k]) ? v[k] : '없음';
+  if (!d.name || !d.area || !/^0\d{8,10}$/.test(d.phone.replace(/\D/g, ''))) return null;
+  return d;
+}
+// 아직 시트에 못 옮긴 신청을 옮깁니다. 같은 접수번호는 시트 쪽에서 한 번만 적습니다.
+async function pushLeads(db, env) {
+  if (!env.SHEET_URL || !env.SHEET_KEY) return;
+  const {results} = await db.prepare('SELECT id, body, at FROM leads WHERE sent = 0 ORDER BY at LIMIT 20').all();
+  if (!results.length) return;
+  const leads = results.map(r => ({id: r.id, at: new Date(r.at * 1000).toISOString(), ...JSON.parse(r.body)}));
+  const res = await fetch(env.SHEET_URL, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({key: env.SHEET_KEY, leads}), signal: AbortSignal.timeout(25000)});
+  const out = await res.json().catch(() => null);
+  if (!res.ok || out?.ok !== true) throw new Error('sheet ' + res.status + ' ' + (out?.error ?? 'no json'));
+  await db.batch(results.map(r => db.prepare('UPDATE leads SET sent = 1 WHERE id = ?').bind(r.id)));
+}
+
+export async function onRequest({request, env, params, waitUntil}) {
   const [a, id, extra] = params.path ?? [];
   const method = request.method;
   const db = env.DB;
@@ -55,12 +79,32 @@ export async function onRequest({request, env, params}) {
     // 누구나 볼 수 있는 것
     if (method === 'GET' && a === 'posts' && !id) {
       const {results} = await db.prepare("SELECT id, body FROM docs WHERE kind = 'posts' ORDER BY created DESC LIMIT 300").all();
+      waitUntil(pushLeads(db, env).catch(e => console.error(e)));
       return json(results.map(r => ({id: r.id, ...JSON.parse(r.body)})));
     }
     if (method === 'GET' && a === 'photos' && id) {
       const row = await db.prepare('SELECT data FROM photos WHERE id = ?').bind(id).first();
       if (!row) return json({error: 'not_found'}, 404);
       return new Response(new Uint8Array(row.data), {headers: {'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=86400'}});
+    }
+    if (a === 'leads' && !id && method === 'POST') {
+      if (!env.SHEET_URL || !env.SHEET_KEY) return json({error: 'not_ready'}, 503);
+      const raw = await request.text();
+      if (raw.length > 10000) return json({error: 'too_large'}, 413);
+      let v; try { v = JSON.parse(raw); } catch { v = null; }
+      if (v?.website) return json({ok: true}); // 자동 프로그램이 채우는 함정 칸
+      const lead = checkedLead(v);
+      if (!lead || !/^[0-9a-f-]{36}$/.test(v.id ?? '')) return json({error: 'bad_lead'}, 400);
+      const now = Math.floor(Date.now() / 1000);
+      const who = (await sign(env.SHEET_KEY, 'ip:' + (request.headers.get('cf-connecting-ip') ?? 'local'))).slice(0, 24);
+      const n = await db.prepare('SELECT SUM(at > ?) AS day, SUM(at > ? AND who = ?) AS mine FROM leads').bind(now - DAY, now - 3600, who).first();
+      if ((n.mine ?? 0) >= 5 || (n.day ?? 0) >= 200) return json({error: 'too_many'}, 429);
+      await db.batch([
+        db.prepare('DELETE FROM leads WHERE at < ?').bind(now - 365 * DAY),
+        db.prepare('INSERT OR IGNORE INTO leads (id, body, who, at) VALUES (?, ?, ?, ?)').bind(v.id, JSON.stringify(lead), who, now),
+      ]);
+      waitUntil(pushLeads(db, env).catch(e => console.error(e)));
+      return json({ok: true});
     }
     // 로그인
     const usable = typeof secret === 'string' && secret.length >= 12;

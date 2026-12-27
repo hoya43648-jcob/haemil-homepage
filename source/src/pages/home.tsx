@@ -25,6 +25,7 @@ import {PROCESS} from './posts';
 import {Logo} from './logo';
 import {BlogPage, PostCards, items, useStore} from './blog';
 import type {Editing} from './blog';
+import {ContactForm} from './contact';
 
 // ---- 여기만 바꾸면 됩니다 ----
 const NAME = '해밀환경기술';
@@ -183,6 +184,7 @@ export default function Home() {
                 <TopNavItem label="블로그" href="#blog" isSelected={isBlog} />
                 <TopNavItem label="분해 과정" href="#process" />
                 <TopNavItem label="자주 묻는 질문" href="#faq" />
+                <TopNavItem label="상담 신청" href="#contact" />
               </>
             }
           />
@@ -265,6 +267,10 @@ export default function Home() {
 
         <Block id="process" title="천장형 에어컨 분해청소 과정" lead="겉에서 안 보이는 안쪽까지 이렇게 씻습니다. 실제 작업 현장 사진이며, 6번만 이해를 돕기 위한 연출 사진입니다.">
           <Process />
+        </Block>
+
+        <Block id="contact" title="상담 신청" lead="연락처를 남겨 주시면 확인하고 전화드립니다.">
+          <ContactForm phone={PHONE} tel={TEL} />
         </Block>
 
         <Block id="faq" muted title="자주 묻는 질문">
