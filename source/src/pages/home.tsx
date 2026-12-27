@@ -64,7 +64,7 @@ const SIGNS = [
 const UNITS = [
   ['벽걸이', '방이나 원룸에 많은 형태입니다. 덮개와 필터를 떼고 냉각핀과 송풍팬을 씻습니다.', 'wall'],
   ['스탠드', '거실에 세워 두는 형태입니다. 앞판을 열고 키가 큰 냉각핀을 위아래로 씻습니다.', 'stand'],
-  ['천장형', '사무실과 매장에 많은 형태입니다. 천장에서 덮개를 내리고 아래로 물을 받아 가며 씻습니다.', 'ceiling'],
+  ['천장형', '사무실과 매장에 많은 형태입니다. 천장에서 덮개를 내리고 아래로 물을 받아 가며 씻습니다.', 'real-ceiling'],
 ];
 const STEPS = [
   ['켜서 상태 확인', '냄새, 바람, 물샘을 함께 보고 청소로 나아질 수 있는지 먼저 말씀드립니다.'],
@@ -124,7 +124,7 @@ function Process() {
     <Grid columns={{minWidth: 240, max: 4}} columnGap={5} rowGap={8}>
       {PROCESS.map(([img, t, d], n) => (
         <VStack key={img} gap={2}>
-          <AspectRatio ratio={4 / 3} style={round}><Photo name={img} alt={`${t} 연출 사진`} /></AspectRatio>
+          <AspectRatio ratio={4 / 3} style={round}><Photo name={img} alt={`${t} ${img === 'step6' ? '연출' : '현장'} 사진`} /></AspectRatio>
           <Heading level={3}>{n + 1}. {t}</Heading>
           <Text as="p" display="block" color="secondary">{d}</Text>
         </VStack>
@@ -255,7 +255,7 @@ export default function Home() {
               ))}
             </List>
             <VStack gap={4}>
-              <AspectRatio ratio={16 / 9} style={round}><Photo name="cover" alt="비닐로 덮어 둔 소파와 바닥" /></AspectRatio>
+              <AspectRatio ratio={16 / 9} style={round}><Photo name="real-cover" alt="방수포로 덮어 둔 소파와 바닥" /></AspectRatio>
               <AspectRatio ratio={16 / 9} style={round}><Photo name="foam" alt="거품과 함께 씻기는 에어컨 냉각핀" /></AspectRatio>
             </VStack>
           </Grid>
@@ -266,7 +266,7 @@ export default function Home() {
           <HStack><Button label="블로그 글 모두 보기" size="lg" href="#blog" /></HStack>
         </Block>
 
-        <Block id="process" title="천장형 에어컨 분해청소 과정" lead="겉에서 안 보이는 안쪽까지 이렇게 씻습니다. 이해를 돕기 위한 연출 사진입니다.">
+        <Block id="process" title="천장형 에어컨 분해청소 과정" lead="겉에서 안 보이는 안쪽까지 이렇게 씻습니다. 실제 작업 현장 사진이며, 6번만 이해를 돕기 위한 연출 사진입니다.">
           <Process />
         </Block>
 
