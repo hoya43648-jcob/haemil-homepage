@@ -42,7 +42,6 @@ const SMS = `sms:${PHONE.replaceAll('-', '')}`;
 const page: CSSProperties = {maxWidth: 1120, marginInline: 'auto', width: '100%'};
 const blue: CSSProperties = {backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)'};
 const onBlue: CSSProperties = {backgroundColor: 'var(--color-on-accent)', color: 'var(--color-accent)'};
-const outline: CSSProperties = {backgroundColor: 'transparent', color: 'var(--color-on-accent)', boxShadow: 'inset 0 0 0 1px var(--color-on-accent)'};
 
 const round: CSSProperties = {borderRadius: 'var(--radius-container)', overflow: 'hidden'};
 const hero: CSSProperties = {
@@ -202,8 +201,7 @@ export default function Home() {
                 </Text>
               </VStack>
               <HStack gap={3} wrap="wrap">
-                <Button label={PHONE} size="lg" href={TEL} style={onBlue} icon={<Icon icon={PhoneIcon} size="sm" color="inherit" />} />
-                <Button label="문자로 견적 문의" size="lg" href={SMS} style={outline} />
+                <Button label={`견적문의 ${PHONE}`} size="lg" href={TEL} style={onBlue} icon={<Icon icon={PhoneIcon} size="sm" color="inherit" />} />
               </HStack>
             </VStack>
           </Section>
