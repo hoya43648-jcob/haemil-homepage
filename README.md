@@ -17,4 +17,4 @@
 
 ## 글쓰기
 
-주소창에 `https://haemil-homepage.pages.dev/#login` 입력 → 비밀번호 → 블로그 → 글쓰기
+주소창에 `https://haemiltech.com/#login` 입력 → 비밀번호 → 블로그 → 글쓰기
