@@ -133,8 +133,7 @@ function Process() {
         <VStack gap={4}>
           <Heading level={3}>사진 한 장으로 무료견적 받으세요</Heading>
           <Text as="p" display="block" color="secondary">에어컨 전체와 바람 나오는 곳 안쪽을 찍어 문자로 보내 주세요. 청소가 필요한지와 예상 비용을 알려드립니다.</Text>
-          <Button label={PHONE} variant="primary" size="lg" href={TEL} icon={<Icon icon={PhoneIcon} size="sm" color="inherit" />} />
-          <Button label="문자로 물어보기" size="lg" href={SMS} />
+          <Button label={`무료상담 ${PHONE}`} variant="primary" size="lg" href={TEL} style={{paddingInline: 4}} />
         </VStack>
       </Card>
     </Grid>
