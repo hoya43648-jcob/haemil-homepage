@@ -84,6 +84,11 @@ export async function onRequest({request, env, params, waitUntil}) {
     }
     if (method === 'GET' && a === 'photos' && id) {
       const row = await db.prepare('SELECT data FROM photos WHERE id = ?').bind(id).first();
+      if (!row && /^[0-9a-f]{32}$/.test(id) && env.ASSETS) {
+        // 저장소(D1)에 없으면 홈페이지 파일 public/photos/<번호>.jpg에서 찾습니다.
+        const file = await env.ASSETS.fetch(new URL(`/photos/${id}.jpg`, request.url));
+        if (file.ok && (file.headers.get('content-type') ?? '').startsWith('image/jpeg')) return file;
+      }
       if (!row) return json({error: 'not_found'}, 404);
       return new Response(new Uint8Array(row.data), {headers: {'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=86400'}});
     }
